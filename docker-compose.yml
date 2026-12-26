@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tomato
+      POSTGRES_USER: tomato
+      POSTGRES_PASSWORD: tomato-local-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomato -d tomato"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - tomato-db:/var/lib/postgresql/data
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/tomato
+      DB_USERNAME: tomato
+      DB_PASSWORD: tomato-local-only
+      JWT_SECRET: local-compose-only-secret-change-before-deploy-123
+      PAYMENT_WEBHOOK_SECRET: whsec_aiopen_r2_test
+      APP_EVAL_ACTORS_ENABLED: "true"
+    ports:
+      - "8080:8080"
+
+volumes:
+  tomato-db:
