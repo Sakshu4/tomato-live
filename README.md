@@ -2,6 +2,8 @@
 
 A Spring Boot backend for food orders, payment-gated order acceptance, asynchronous rider dispatch, and live delivery tracking.
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for system components, order and payment flow, dispatch concurrency, tracking, and deployment trade-offs.
+
 ## Run locally
 
 Requirements: Java 21. The frontend also needs Node.js 20.19+ and npm. Maven Wrapper downloads Maven and project dependencies on the first run.
