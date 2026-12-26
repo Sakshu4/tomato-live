@@ -55,7 +55,7 @@ python scripts\pay_order.py --order-id <order-id> --amount 28.50
 
 After payment succeeds, refresh the order, mark it READY as the restaurant, accept the rider offer, send location pings, and watch the customer SSE tracking panel update. Set `VITE_API_PROXY_TARGET` if the backend is not on `http://localhost:8080`. Set `VITE_API_BASE_URL` when the UI is served separately from the API.
 
-For a container deployment, set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (at least 32 bytes), and `APP_EVAL_ACTORS_ENABLED=true`. Set `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test` for the evaluation webhook. Do not use the development JWT secret outside a local environment.
+The Docker image builds the frontend and serves it from the Spring Boot app, so the UI and API share one origin. For deployment, use PostgreSQL and set secrets through the hosting provider rather than committing them.
 
 ## Authentication and actors
 
@@ -157,6 +157,23 @@ API requests are rate-limited per authenticated actor (or source IP for unauthen
 `GET /api/orders/{id}/track` uses Server-Sent Events (`text/event-stream`). It sends an initial snapshot, then committed order-status and rider-location updates. Event data includes `order_id`, `status`, `rider_id`, `lat`, `lng`, and `eta_minutes` where available. ETA is a straight-line distance estimate at 25 km/h, not a traffic-aware promise.
 
 Support uses explicit order-data tools (order lookup, rider-location lookup, delay classification). It only reports persisted order status and location; where data is absent, it says so rather than guessing. Delay categories are derived from the order state, such as `PAYMENT_PENDING`, `RESTAURANT_PREPARATION`, `WAITING_FOR_RIDER`, and `IN_TRANSIT`.
+
+## Deploy on Render
+
+The repository includes a Dockerfile that builds the Vite frontend and serves it from the Spring Boot app. The UI, API, OpenAPI docs, and SSE tracking then use one origin.
+
+1. Create a Render Postgres database. Choose the same region for the database and web service.
+2. Create a Render Web Service connected to this GitHub repository, select the `main` branch, and choose **Docker** as the runtime. Leave the root directory blank.
+3. In the web service's environment settings, add:
+   - `DB_URL`: `jdbc:postgresql://<internal-host>:5432/<database-name>` using the database's internal host and database name.
+   - `DB_USERNAME`: the database username.
+   - `DB_PASSWORD`: the database password.
+   - `JWT_SECRET`: a newly generated random value of at least 32 bytes. Do not use the local development default.
+   - `PAYMENT_WEBHOOK_SECRET`: `whsec_aiopen_r2_test` for the evaluation webhook.
+   - `APP_EVAL_ACTORS_ENABLED`: `true` for the evaluation actor setup endpoint.
+4. Set the health check path to `/actuator/health` and deploy.
+
+The dispatch desk is at the service root URL, the API docs are at `/docs`, and health is at `/actuator/health`. Render's free web services can sleep after 15 minutes without traffic, and free Postgres databases expire after 30 days; use this setup for a short demo/evaluation rather than long-term production.
 
 ## Tests
 

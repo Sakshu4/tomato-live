@@ -71,9 +71,11 @@ type ApiOptions = {
 
 const CITY = { lat: 37.7749, lng: -122.4194 }
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? ''
+const API_TARGET = API_BASE || import.meta.env.VITE_API_PROXY_TARGET
+  || (import.meta.env.PROD ? window.location.origin : 'http://localhost:8080')
 const PAYMENT_API_BASE = API_BASE || import.meta.env.VITE_API_PROXY_TARGET
-const API_TARGET_LABEL = API_BASE
-  || (import.meta.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080').replace(/^https?:\/\//, '')
+  || (import.meta.env.PROD ? window.location.origin : undefined)
+const API_TARGET_LABEL = API_TARGET.replace(/^https?:\/\//, '')
 const STEPS: OrderStatus[] = ['PLACED', 'ACCEPTED', 'READY', 'PICKED_UP', 'DELIVERED']
 const TODAY_LABEL = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',

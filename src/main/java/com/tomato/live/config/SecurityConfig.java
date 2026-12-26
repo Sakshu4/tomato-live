@@ -70,7 +70,9 @@ public class SecurityConfig {
                         org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/api/eval/**", "/api/payments/webhook",
+                        .requestMatchers("/", "/index.html", "/assets/**", "/favicon.svg",
+                                "/icons.svg", "/tomato-mark.svg",
+                                "/api/eval/**", "/api/payments/webhook",
                                 "/docs", "/docs/**", "/swagger-ui/**", "/v3/api-docs/**",
                                 "/actuator/health", "/healthz")
                         .permitAll()
